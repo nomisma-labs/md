@@ -15,6 +15,7 @@
     "src/CMakeLists.txt",
     "tests/CMakeLists.txt",
     "tests/integration/CMakeLists.txt",
+    "tests/integration/library_usage/CMakeLists.txt",
     "tests/unit/CMakeLists.txt"
   ]
 }

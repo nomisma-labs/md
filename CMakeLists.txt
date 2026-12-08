@@ -14,11 +14,19 @@ project(md
 include(cmake/kit/nom_kit.cmake)
 nom_project_options()
 
-# Dependencies come from external/ submodules (docs/kit/howto.md#a-dependency). In a superbuild the
-# outermost FetchContent_Declare wins, so every repo shares one copy.
+if(nom_install)
+    include(GNUInstallDirs)
+    install(FILES ${PROJECT_SOURCE_DIR}/LICENSE
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/${PROJECT_NAME})
+endif()
+
+nom_require_submodule(external/app)
+FetchContent_Declare(app SOURCE_DIR ${PROJECT_SOURCE_DIR}/external/app)
+FetchContent_MakeAvailable(app)
 
 # Boost comes from system packages (docs/kit/build.md#dependencies).
 nom_find_boost()
+find_package(Threads REQUIRED)
 
 # Discover Catch2 before any code directory can register an inline test suite.
 if(nom_build_tests)

@@ -1,13 +1,25 @@
 # md
 
 <!-- repo-description:begin -->
-C++ components for recording market data in Nomisma applications.
+`nom.md` provides three C++ components for recording market data.
+
+| Component | Responsibility |
+| --- | --- |
+| `nom::md_sink` | Handles application lifecycle events and passes received market data to the logger. |
+| `nom::md_logger` | Copies messages from one serialized producer and drains them on a writer thread. |
+| `nom::md_session_store` | Creates a session folder, writes UTC-hour files and maintains their index. |
+
+Link `nom::md` and use `import nom.md;`. The package is available to CMake consumers through
+`find_package(md CONFIG REQUIRED)`. The sink uses lifecycle events from `nom.app`.
+
+See the [MD logger guide](docs/md/md_logger.md) and [MD session storage guide](docs/md/md_session_store.md).
 <!-- repo-description:end -->
 
 ## Licensing
 
 The market-data components use the [Sustainable Use License 1.0](LICENSE).
-The shared build kit retains its [MIT license](cmake/kit/LICENSE).
+The shared build kit and the scaffold files listed in [project_license.json](project_license.json)
+retain their [MIT license](cmake/kit/LICENSE).
 
 ## Build
 
