@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
+- Use `app` v0.1.2 with `nom_core` v0.7.4.
+
 ## [0.1.1] - 2026-12-09
 
 - Use `app` v0.1.1 with `nom_core` v0.7.3.

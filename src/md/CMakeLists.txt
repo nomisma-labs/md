@@ -7,4 +7,4 @@ nom_lib(md IMPORT_STD
     PUBLIC_DEPS nom::app nom::core
     PRIVATE_DEPS Boost::headers Threads::Threads)
 
-nom_install_package(TARGETS md DEPENDENCIES "app 0.1.1" "nom_core 0.7.3" Boost Threads)
+nom_install_package(TARGETS md DEPENDENCIES "app 0.1.2" "nom_core 0.7.4" Boost Threads)
