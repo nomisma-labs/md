@@ -61,4 +61,6 @@ When the store is destroyed, it attempts to finalize the active entry even if th
 failed. An abrupt process exit can leave that entry open. Once capture ends, a symbol splitter or feed
 validator can update the directory with its outputs.
 
-See the [OKX capture policy](https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/apps/okx/okx_md_capture/md_capture_policy.md).
+See the [OKX capture policy][okx-capture-policy].
+
+[okx-capture-policy]: https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/apps/okx/okx_md_capture/md_capture_policy.md

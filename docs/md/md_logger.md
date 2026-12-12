@@ -4,8 +4,8 @@
 <!-- SPDX-License-Identifier: LicenseRef-Sustainable-Use-1.0 -->
 
 This guide describes the logger API. Start with the
-[MD capture reference design](https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/docs/md_capture/md_capture_reference_design.md) for architecture and the
-[MD capture folder policy](md_session_store.md) for session storage.
+[MD capture reference design][md-capture-reference-design] for architecture and the
+[MD capture folder policy][md-session-store] for session storage.
 
 `nom::md_logger` collects received market-data messages in one session folder per run. It copies
 messages into an in-memory queue, with a producer-owned pending buffer for contention, and uses one
@@ -14,8 +14,8 @@ It has no symbol/channel table, channel distribution, inheritance or per-symbol 
 
 Import `nom.md` and link `nom::md` from the `md` CMake package. Applications also link `nom::core`
 to initialize the application logger. Public declarations and private state are in
-[md_logger.cppm](../../src/md/md_logger.cppm); queue processing is in
-[md_logger.cpp](../../src/md/md_logger.cpp) and file I/O is in [md_session_store.cpp](../../src/md/md_session_store.cpp). There is no implementation header.
+[md_logger.cppm][md-logger-module]; queue processing is in
+[md_logger.cpp][md-logger-source] and file I/O is in [md_session_store.cpp][md-session-store-source]. There is no implementation header.
 
 ## First use
 
@@ -69,7 +69,7 @@ The logger also validates its configuration before allocating queue storage or s
 
 | `md_logger_config` field | Default | Meaning |
 | --- | --- | --- |
-| `store` | Required | [Session store configuration](md_session_store.md#store-configuration), including the required folder prefix |
+| `store` | Required | [Session store configuration][store-configuration], including the required folder prefix |
 | `flush_records` | `16384` | Wake the writer when the queued buffer reaches this many messages |
 | `flush_ms` | `2000` | Writer wait in milliseconds for a smaller shared buffer; excludes producer-pending records and I/O delay |
 
@@ -88,8 +88,8 @@ The interface contains a GCC 16 compatibility guard that loads the core logging 
 before declaring the MD configuration. This avoids a compiler failure when importing the
 compiled module; it does not change configuration or runtime behavior.
 
-The [shared sink config](../../src/md/md_sink.cppm) embeds `md_logger_config`.
-The [application config](https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/apps/okx/okx_md_capture/main.cpp) exposes it at `md_sink.md_logger`,
+The [shared sink config][md-sink-module] embeds `md_logger_config`.
+The [application config][application-config] exposes it at `md_sink.md_logger`,
 and the sink passes it straight to the logger constructor.
 
 The JSON keys are `md_sink.md_logger.store`, `md_sink.md_logger.flush_records` and
@@ -172,14 +172,25 @@ Ctrl-\ (`SIGQUIT`) flushes the operational application log only. It does not req
 MD-writer flush or change its batching and shutdown behavior.
 
 The
-[session folder](md_session_store.md) and [OKX data files](https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/apps/okx/okx_md_capture/md_capture_policy.md)
+[session folder][md-session-store] and [OKX data files][okx-data-files]
 are documented separately.
 
 ## Verification
 
 Unit tests cover byte ownership, hourly rollover, batching, shutdown, pending buffer ordering and draining,
 producer progress during blocked writes, file collisions and reported stream failures.
-The [CMake consumer test](../../tests/integration/library_usage/use_library_test.cxx) records one message
+The [CMake consumer test][use-library-test] records one message
 through `md_sink` using both the source tree and the installed package.
 Local TLS tests in `md_capture` exercise OKX capture, heartbeats, signals, runtime limits and storage failures.
 These checks do not establish production throughput or network-filesystem crash behavior.
+
+[md-capture-reference-design]: https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/docs/md_capture/md_capture_reference_design.md
+[md-session-store]: md_session_store.md
+[md-logger-module]: ../../src/md/md_logger.cppm
+[md-logger-source]: ../../src/md/md_logger.cpp
+[md-session-store-source]: ../../src/md/md_session_store.cpp
+[store-configuration]: md_session_store.md#store-configuration
+[md-sink-module]: ../../src/md/md_sink.cppm
+[application-config]: https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/apps/okx/okx_md_capture/main.cpp
+[okx-data-files]: https://github.com/nomisma-labs/md_capture/blob/6f839d339024ee09f6d982977a0eed2f7a6b5809/apps/okx/okx_md_capture/md_capture_policy.md
+[use-library-test]: ../../tests/integration/library_usage/use_library_test.cxx
