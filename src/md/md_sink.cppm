@@ -11,6 +11,7 @@ export module nom.md:md_sink;
 import std;
 import nom.app;
 import nom.core;
+import :market_data;
 import :md_logger;
 
 export namespace nom

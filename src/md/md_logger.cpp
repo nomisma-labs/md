@@ -60,7 +60,7 @@ namespace nom
 
     bool md_logger::log(const event::market_data& event)
     {
-        message msg{event.received_at, std::string(event.payload)};
+        message msg{event.recv_ts, std::string(event.payload)};
         std::unique_lock lock(mutex_, std::try_to_lock);
         if (lock.owns_lock())
         {

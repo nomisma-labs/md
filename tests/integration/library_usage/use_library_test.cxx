@@ -61,7 +61,7 @@ int main()
     nom::init_logger(nom::main_logger);
     nom::relay<capture> app(config);
     app.request(nom::event::app_start{});
-    app.respond(nom::event::market_data{nom::clock::from_ts(1), "quote"});
+    app.respond(nom::event::market_data{.recv_ts = nom::clock::from_ts(1), .payload = "quote"});
     app.request(nom::event::app_health_check{});
     app.request(nom::event::app_stop{});
 

@@ -8,6 +8,7 @@ export module nom.md:md_logger;
 
 import std;
 import nom.core;
+import :market_data;
 import :md_session_store;
 
 #if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 16
@@ -18,16 +19,6 @@ static_assert(sizeof(nom::log_config) > 0);
 
 export namespace nom
 {
-    namespace event
-    {
-        // Views are borrowed for log(); accepted payloads are copied before return.
-        struct market_data
-        {
-            clock::time_point received_at;
-            std::string_view payload;
-        };
-    } // namespace event
-
     struct md_logger_config
     {
         md_session_store_config store;

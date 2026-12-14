@@ -11,6 +11,7 @@ module;
 
 export module nom.md;
 
+export import :market_data;
 export import :md_logger;
 export import :md_session_store;
 export import :md_sink;
