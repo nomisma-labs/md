@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+- Use `app` v0.1.5 for source builds and installed packages to pick up the named timers
+  from `asio_comm` v0.12.0.
+
 ## [0.1.4] - 2026-12-13
 
 - Move Markdown link definitions to the end of each document and sync the shared kit from
