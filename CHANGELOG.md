@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-22
+
+- Update `app` to v0.1.7 and `nom_core` to v0.9.0 for `json_config` v0.11.0.
+
 ## [0.2.2] - 2026-12-20
 
 - Update `app` to v0.1.6 and `nom_core` to v0.8.0 for `json_config` v0.10.0.
