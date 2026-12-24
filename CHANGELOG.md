@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-24
+
+- Use `app` v0.1.9 with `asio_comm` v0.14.0 for shared I/O access.
+
 ## [0.2.4] - 2026-12-24
 
 - Use `app` v0.1.8 with the event clock from `asio_comm` v0.13.0.
