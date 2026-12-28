@@ -3,11 +3,20 @@
 
 module;
 
+#ifdef NOM_MD_LOGGER_TEST
+#include "queue_lock.h"
+#endif
+
 #include <boost/scope/scope_exit.hpp>
 #include <spd_logger/logging.h>
 
 // Keep C stdio declarations visible before module imports (GCC 16 optimizer workaround).
 #include <cstdio>
+
+#if defined(__APPLE__) && defined(__clang__) && __clang_major__ == 22
+// Clang 22 needs libc++'s allocation declarations visible before importing std on macOS.
+#include <new>
+#endif
 
 module nom.md;
 
@@ -61,7 +70,11 @@ namespace nom
     bool md_logger::log(const event::market_data& event)
     {
         message msg{event.recv_ts, std::string(event.payload)};
+#ifdef NOM_MD_LOGGER_TEST
+        auto lock = md_logger_test::try_lock(mutex_);
+#else
         std::unique_lock lock(mutex_, std::try_to_lock);
+#endif
         if (lock.owns_lock())
         {
             if (stop_token_.stop_requested() || failure_)
@@ -99,6 +112,9 @@ namespace nom
     bool md_logger::stop()
     {
         {
+#ifdef NOM_MD_LOGGER_TEST
+            md_logger_test::before_stop_lock();
+#endif
             std::lock_guard lock(mutex_);
             // Keep the writer behind this lock until the pending buffer has been transferred.
             move_pending_buffer_to_buffer();
