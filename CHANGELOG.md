@@ -6,6 +6,12 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-29
+
+- Avoid a Clang 22 crash when compiling the market data logger on macOS.
+- Test queue contention and lock failures without GNU linker wrapping.
+- Use `app` v0.1.10 and `nom_core` v0.9.1 for macOS builds with Clang 22.
+
 ## [0.2.5] - 2026-12-24
 
 - Use `app` v0.1.9 with `asio_comm` v0.14.0 for shared I/O access.

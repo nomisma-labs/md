@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Alexey Tkachenko
 // SPDX-License-Identifier: LicenseRef-Sustainable-Use-1.0
 
+#include "queue_lock.h"
+
 #include <json_config/nlohmann_json.h>
 
 #include <catch2/catch_test_macros.hpp>
-#include <cerrno>
-#include <pthread.h>
 
 import std;
 import nom.md;
@@ -13,37 +13,30 @@ import nom.core;
 
 using namespace std::chrono_literals;
 
-// Force contention only on the producer thread; the real writer mutex stays untouched.
+// Only the calling thread simulates contention or failure. The writer uses its real mutex.
 static thread_local unsigned busy_queue_attempts{};
 static thread_local bool wait_for_queue_lock{};
-
-// Fail one lifecycle lock on the calling thread, without disturbing the writer.
 static thread_local unsigned failed_queue_locks{};
 
-extern "C" int real_mutex_lock(pthread_mutex_t* mutex) asm("__real_pthread_mutex_lock");
-extern "C" int wrap_mutex_lock(pthread_mutex_t* mutex) asm("__wrap_pthread_mutex_lock");
-extern "C" int wrap_mutex_lock(pthread_mutex_t* mutex)
-{
-    if (failed_queue_locks != 0)
-    {
-        --failed_queue_locks;
-        return EINVAL;
-    }
-    return real_mutex_lock(mutex);
-}
-
-extern "C" int real_mutex_trylock(pthread_mutex_t* mutex) asm("__real_pthread_mutex_trylock");
-extern "C" int wrap_mutex_trylock(pthread_mutex_t* mutex) asm("__wrap_pthread_mutex_trylock");
-extern "C" int wrap_mutex_trylock(pthread_mutex_t* mutex)
+std::unique_lock<std::mutex> nom::md_logger_test::try_lock(std::mutex& mutex)
 {
     if (busy_queue_attempts != 0)
     {
         --busy_queue_attempts;
-        return EBUSY;
+        return std::unique_lock{mutex, std::defer_lock};
     }
     if (std::exchange(wait_for_queue_lock, false))
-        return real_mutex_lock(mutex);
-    return real_mutex_trylock(mutex);
+        return std::unique_lock{mutex};
+    return std::unique_lock{mutex, std::try_to_lock};
+}
+
+void nom::md_logger_test::before_stop_lock()
+{
+    if (failed_queue_locks != 0)
+    {
+        --failed_queue_locks;
+        throw std::system_error(std::make_error_code(std::errc::invalid_argument));
+    }
 }
 
 namespace
@@ -85,19 +78,25 @@ namespace
                       const char* end,
                       const char*& from_next,
                       char* to,
-                      char*,
+                      char* to_end,
                       char*& to_next) const override
         {
             from_next = begin;
             to_next = to;
-            if (std::string_view(begin, end).starts_with("1234 "))
+            // libc++ can convert the first byte of "1234 " separately from the rest of the record.
+            const std::string_view chunk{begin, end};
+            if (chunk == "1" || chunk.starts_with("1234 "))
             {
                 entered = true;
                 hold.wait(true);
                 if (fail)
                     return error;
             }
-            return noconv;
+            // Report progress even for metadata writes before the first captured record.
+            const auto count = std::min(end - begin, to_end - to);
+            to_next = std::copy_n(begin, count, to);
+            from_next = begin + count;
+            return from_next == end ? ok : partial;
         }
     };
 
